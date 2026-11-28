@@ -4,7 +4,8 @@
 
 Summit Siege is a 3D first-person shooter developed by [Vahid Heydari](https://github.com/VahidHeidari) and [Seyed Mahmoud Shahrokni](https://github.com/shahrokni) and released under the Apache License 2.0.
 
-<img width="1109" height="734" alt="image" src="https://github.com/user-attachments/assets/44250af2-6f8d-4d65-876e-f7d56c3c8508" />
+<img width="959" height="539" alt="image" src="https://github.com/user-attachments/assets/3a61ef2b-3549-4206-ab27-550ef83559d1" />
+
 
 The project is especially open to computer science students, junior developers, and anyone who wants to gain hands-on experience in game development. You do not need to be an expert to contribute. If you have an idea, want to experiment with a game mechanic, improve an existing feature, or simply learn how a real project is structured, you are welcome here.
 
@@ -20,13 +21,15 @@ If you have any questions, feel free to contact us at:
 
 > shahrokni.trivia@gmail.com
 
-<img width="1652" height="814" alt="image" src="https://github.com/user-attachments/assets/7a8d481c-5a21-4494-8320-4fcc07f8e3ed" />
+<img width="959" height="539" alt="image" src="https://github.com/user-attachments/assets/d9b8a79b-d85a-4635-a7b3-ad95892b8761" />
+
 
 ### Contributing
 
 Contributions are very welcome! Feel free to open issues, suggest improvements, fix bugs, add new features, or implement new scenarios. If you plan to make a larger change, we recommend opening an issue first so we can discuss the idea before you start working on it.
 
-<img width="941" height="440" alt="image" src="https://github.com/user-attachments/assets/a1f0c2c9-3fb7-45d5-abdc-8e4b238bd271" />
+<img width="959" height="539" alt="image" src="https://github.com/user-attachments/assets/0204bebe-5fe4-41b7-9aae-c614e3eafbd6" />
+
 
 ### Running the Project Locally
 
