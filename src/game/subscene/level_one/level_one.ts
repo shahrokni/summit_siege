@@ -67,7 +67,7 @@ export class LevelOne extends Level implements ILevel, ISubscriber<TEvent> {
   private setupSky(scene: Scene): void {
     if (!scene.activeCamera) return;
 
-    const skyBox = MeshBuilder.CreateBox('skyBox', { size: 200 }, this.scene);
+    const skyBox = MeshBuilder.CreateBox('skyBox', { size: 600 }, this.scene);
     const skyMaterial = new SkyMaterial('sky-material', scene);
     skyMaterial.backFaceCulling = false;
     skyMaterial.cameraOffset.y = scene.activeCamera.globalPosition.y;
