@@ -1,4 +1,11 @@
-import { Camera, Color3, RecastJSPlugin, type Scene, StandardMaterial } from '@babylonjs/core';
+import {
+  Camera,
+  Color3,
+  Mesh,
+  RecastJSPlugin,
+  type Scene,
+  StandardMaterial,
+} from '@babylonjs/core';
 import Recast from 'recast-detour';
 
 import type { ICLI, TCLIEntityCollection } from '../../../cli/models';
@@ -13,8 +20,7 @@ import { BarrelEntityCollection } from '../../../shared_entities/barrel/barrel_e
 import { CrateEntityCollection } from '../../../shared_entities/crate/crate_entity_collection';
 import { DecoyEntityCollection } from '../../../shared_entities/decoy/decoy_entity_collection';
 import { HumaveeEntityCollection } from '../../../shared_entities/humavee/humavee_entity_collection';
-import { GroundEntityCollection } from './ground/ground_entity_collection';
-import { PyramidEntityCollection } from './pyramid/pyramid_entity_collection';
+import { TerrainEntityCollection } from './terrain/terrain_enity_collection';
 
 const THINK_INTERVAL_MS = 3000;
 export type Entity = 'ground' | 'pyramid' | 'trenches';
@@ -22,11 +28,11 @@ export type Entity = 'ground' | 'pyramid' | 'trenches';
 export class EntityManager implements IEntityManager, ICLI {
   constructor(scene: Scene) {
     this.entityCollection = {
-      ground: undefined,
-      pyramid: undefined,
+      terrain: undefined,
       decoys: undefined,
       humavees: undefined,
       barrels: undefined,
+      crates: undefined,
     };
     this.scene = scene;
   }
@@ -37,48 +43,42 @@ export class EntityManager implements IEntityManager, ICLI {
   private intervalId: number = -1;
   private thinkToolSet: TThinkTool | undefined;
 
-  private createEnv(): void {
-    const length = 40;
-    const groundCollection = new GroundEntityCollection(this.scene, length);
-    this.entityCollection.ground = groundCollection;
-    groundCollection.init();
-    groundCollection.add({
-      position: { x: 0, y: 0, z: 0 },
-      scale: 1,
-    });
-
-    const pyramidCollection = new PyramidEntityCollection(this.scene, length);
-    this.entityCollection.pyramid = pyramidCollection;
-    pyramidCollection.init();
-    pyramidCollection.add({ position: { x: 0, y: 0, z: 0 }, scale: 1 });
+  private async createTerrain(): Promise<void> {
+    const terrainCollection = new TerrainEntityCollection(this.scene);
+    await terrainCollection.init();
+    this.entityCollection.terrain = terrainCollection;
+    terrainCollection.add({ position: { x: 0, y: 0, z: 0 }, scale: 1 });
   }
 
   private async createNavMesh(debugMode: boolean = false): Promise<void> {
     const recast = await Recast();
     this.navigationPlugin = new RecastJSPlugin(recast);
-    const grounds = this.entityCollection.ground!.getByIndex({ index: 0 }).getMesh();
-    this.navigationPlugin.createNavMesh(
-      [
-        grounds[0],
-        grounds[1],
-        ...this.entityCollection.pyramid!.getByIndex({ index: 0 }).getMesh(),
-      ],
-      {
-        cs: 0.2,
-        ch: 0.2,
-        walkableSlopeAngle: 35,
-        walkableHeight: 1,
-        walkableClimb: 1,
-        walkableRadius: 1,
-        maxEdgeLen: 12,
-        maxSimplificationError: 1.3,
-        minRegionArea: 8,
-        mergeRegionArea: 20,
-        maxVertsPerPoly: 6,
-        detailSampleDist: 6,
-        detailSampleMaxError: 1,
-      },
-    );
+    const terrain = this.entityCollection.terrain?.getByIndex({ index: 0 }).getMesh() as Mesh[];
+    const barrels = this.entityCollection.barrels
+      ?.getAll()
+      .map((b) => b.getMesh())
+      .flat() as Mesh[];
+
+    const creates = this.entityCollection.crates
+      ?.getAll()
+      .map((b) => b.getMesh())
+      .flat() as Mesh[];
+
+    this.navigationPlugin.createNavMesh([...terrain, ...barrels, ...creates], {
+      cs: 0.2,
+      ch: 0.2,
+      walkableSlopeAngle: 35,
+      walkableHeight: 1,
+      walkableClimb: 1,
+      walkableRadius: 2,
+      maxEdgeLen: 12,
+      maxSimplificationError: 1.3,
+      minRegionArea: 8,
+      mergeRegionArea: 20,
+      maxVertsPerPoly: 6,
+      detailSampleDist: 6,
+      detailSampleMaxError: 1,
+    });
 
     if (debugMode) {
       const navMeshDebug = this.navigationPlugin.createDebugNavMesh(this.scene);
@@ -115,10 +115,11 @@ export class EntityManager implements IEntityManager, ICLI {
   }
 
   public async init(): Promise<void> {
-    this.createEnv();
+    await this.createTerrain();
 
     const crateCollection = new CrateEntityCollection(this.scene);
     await crateCollection.init();
+    this.entityCollection.crates = crateCollection;
     crateCollection.add({
       position: { x: 32, y: 0, z: 19 },
       scale: 1,
@@ -129,7 +130,7 @@ export class EntityManager implements IEntityManager, ICLI {
     this.entityCollection.barrels = barrelCollection;
     await barrelCollection.init();
     barrelCollection.add({
-      position: { x: 33, y: 0, z: 20 },
+      position: { x: 33, y: 2, z: 20 },
       scale: 1,
     });
 

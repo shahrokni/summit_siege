@@ -37,7 +37,7 @@ export class Camera {
   public async init(): Promise<void> {
     if (this.container) return;
 
-    const camera = new UniversalCamera('camera', new Vector3(0, 25, 65), this.scene);
+    const camera = new UniversalCamera('camera', new Vector3(0, 35, 70), this.scene);
     this.normalFov = camera.fov;
     this.fovMap = {
       normal: this.normalFov,
